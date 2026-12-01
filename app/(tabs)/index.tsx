@@ -1,8 +1,11 @@
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
+import { requireNativeView } from 'expo';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Button, StyleSheet, Switch, Text, View } from 'react-native';
+import { Button, StyleSheet, Switch, Text, View, type ViewProps } from 'react-native';
 import { useSearchTransitionPending } from '../../repro-state';
+
+const ReproSurface = requireNativeView<ViewProps>('ReproSurface');
 
 export default function Home() {
   const router = useRouter();
@@ -13,6 +16,7 @@ export default function Home() {
   const [requested, setRequested] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [waitForTransition, setWaitForTransition] = useState(false);
+  const [useSurfaceView, setUseSurfaceView] = useState(false);
 
   if (requested && !mounted && focused && (!waitForTransition || !searchTransitionPending)) {
     setMounted(true);
@@ -29,14 +33,21 @@ export default function Home() {
 
   return (
     <View style={styles.home}>
+      {useSurfaceView && <ReproSurface pointerEvents="none" style={StyleSheet.absoluteFill} />}
       <Text style={styles.title}>Home</Text>
       <View style={styles.actions}>
         <Button title="Open sheet" onPress={() => setRequested(true)} />
         <Button title="Open search" onPress={() => router.navigate('/search')} />
       </View>
       <View style={styles.setting}>
-        <Text>Wait for transitionEnd</Text>
-        <Switch accessibilityLabel="Wait for transitionEnd" value={waitForTransition} onValueChange={setWaitForTransition} />
+        <View style={styles.option}>
+          <Text>Wait for transitionEnd</Text>
+          <Switch accessibilityLabel="Wait for transitionEnd" value={waitForTransition} onValueChange={setWaitForTransition} />
+        </View>
+        <View style={styles.option}>
+          <Text>SurfaceView</Text>
+          <Switch accessibilityLabel="Use SurfaceView" value={useSurfaceView} onValueChange={setUseSurfaceView} />
+        </View>
       </View>
       {mounted && (
         <TrueSheet
@@ -64,5 +75,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700' },
   actions: { flexDirection: 'row', gap: 12 },
   setting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   sheetTitle: { fontSize: 20, fontWeight: '700', textAlign: 'center', marginTop: 24 },
 });
