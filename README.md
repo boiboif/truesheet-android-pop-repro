@@ -8,7 +8,7 @@ This Expo app reproduces a dark strip on the right side of the screen while retu
 | Expo Router | `58.0.32` |
 | React Native | `0.88.1` |
 | react-native-screens | `4.30.1` |
-| TrueSheet | `4.1.2` |
+| TrueSheet | `4.1.2` on `main`, `3.11.18` on [`truesheet-v3-comparison`](https://github.com/boiboif/truesheet-android-pop-repro/tree/truesheet-v3-comparison) |
 
 ## Run on Android
 
@@ -32,20 +32,25 @@ Home is inside a hidden `NativeTabs` navigator. Search is pushed by the root `St
 
 ## Recorded results
 
-![Side-by-side return with transitionEnd waiting off and on](media/transition-end-comparison.gif)
+![TrueSheet 3.11.18 and 4.1.2 on their second recorded return with SurfaceView on and waiting off](media/truesheet-v3-v4.gif)
 
-[Keyframes](media/transition-end-keyframes.png) · [No-sheet screenshot](media/surface-without-sheet.png)
+[Version keyframes](media/truesheet-v3-v4-keyframes.png) · [v4 waiting comparison](media/transition-end-comparison.gif) · [No-sheet screenshot](media/surface-without-sheet.png)
 
-Android 15 emulator, API 35, x86_64, 540 × 960, with window, transition, and animator scales at `0.5×`. Recorded with a release APK and the versions above.
+Both release APKs ran on the same Android 15 emulator, API 35, x86_64, 540 × 960, with window, transition, and animator scales at `0.5×`. The two builds differ only in the TrueSheet dependency and its lockfile entry.
 
-| SurfaceView | Details | Wait for `transitionEnd` | Returns with a dark gap |
-| --- | --- | --- | --- |
-| On | Opened | Off | 1 of 3 |
-| On | Opened | On | 3 of 3 |
-| On | Never opened | Off | 3 of 3 |
-| Off | Opened | Off | 0 of 3 |
-| Off | Opened | On | 0 of 3 |
+| SurfaceView | Details | Wait for `transitionEnd` | Dark gap in 3.11.18 | Dark gap in 4.1.2 |
+| --- | --- | --- | --- | --- |
+| On | Opened | Off | 0/3 | 1/3 |
+| On | Opened | On | 3/3 | 3/3 |
+| On | Never opened | Off | 3/3 | 3/3 |
+| Off | Opened | Off | 1/3 | 0/3 |
+| Off | Opened | On | 0/3 | 0/3 |
 
-Watch around **0:08.3** with [waiting off](media/surface-immediate.mp4), **0:05.2** with [waiting on](media/surface-transition-end.mp4), and **0:03.8** in the [no-sheet control](media/surface-without-sheet.mp4).
+| Recorded condition | TrueSheet 3.11.18 | TrueSheet 4.1.2 |
+| --- | --- | --- |
+| Surface on, resume on focus | [MP4](media/v3-surface-immediate.mp4) | [MP4](media/surface-immediate.mp4) |
+| Surface on, wait for transitionEnd | [MP4](media/v3-surface-transition-end.mp4) | [MP4](media/surface-transition-end.mp4) |
+| Surface on, never open the sheet | [MP4](media/v3-surface-without-sheet.mp4) | [MP4](media/surface-without-sheet.mp4) |
+| Surface off, resume on focus | [MP4](media/v3-without-surface-immediate.mp4) | [MP4](media/v4-without-surface-immediate.mp4) |
 
-The failing immediate return briefly turns dark gray, then leaves a gray strip while Home slides in. With waiting enabled and in the no-sheet control, a black region appears below the Search field and narrows on the right as Home slides in. Waiting for `transitionEnd` keeps Details offscreen during the pop. These samples show a rendering gap without presenting TrueSheet. They do not establish the native cause of the original report.
+The failing immediate returns briefly turn dark gray, then leave a gray strip while Home slides in. See 0:08.3 in the v4 SurfaceView-on recording and 0:07.8 in the v3 SurfaceView-off recording. With SurfaceView enabled and either waiting enabled or the sheet never opened, both versions show a black region below the Search field that narrows on the right as Home slides in. Waiting for `transitionEnd` keeps Details offscreen during the pop. The native cause of the gray flash is still open.
