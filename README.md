@@ -32,6 +32,10 @@ Home is inside a hidden `NativeTabs` navigator. Search is pushed by the root `St
 
 ## Recorded results
 
+![Side-by-side return with transitionEnd waiting off and on](media/transition-end-comparison.gif)
+
+[Keyframes](media/transition-end-keyframes.png) · [No-sheet screenshot](media/surface-without-sheet.png)
+
 Android 15 emulator, API 35, x86_64, 540 × 960, with window, transition, and animator scales at `0.5×`. Recorded with a release APK and the versions above.
 
 | SurfaceView | Details | Wait for `transitionEnd` | Returns with a dark gap |
